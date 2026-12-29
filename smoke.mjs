@@ -49,6 +49,9 @@ await call("ct_search_trials", { condition: "Alzheimer", start_from: "2010-01-01
   (b) => b.시험.length > 0 && b.시험.every((s) => String(s.시작일).startsWith("2010")), "시작일 구간 실효");
 await call("ct_search_trials", { condition: "Alzheimer", phase: "PHASE3", status: "COMPLETED", has_results: "true", max_results: 5 },
   (b) => b.요약.전체건수 > 0 && b.요약.전체건수 < 200, "has_results 조합(82건 근처)");
+await call("ct_search_trials", { query: "NCT03887455", status: "WITHDRAWN" }, (b) => b.요약.전체건수 === 0 && !!b.안내, "NCT 번호 검색에도 조건 적용(번호만이면 원천이 조건을 무시하던 것)");
+await call("ct_search_trials", { query: "NCT04437511, NCT03887455", phase: "PHASE3" }, (b) => b.요약.전체건수 === 2, "NCT 번호 여러 개 + 조건");
+await call("ct_search_trials", { query: "NCT03887455" }, (b) => b.요약.전체건수 === 1, "NCT 번호만");
 await call("ct_search_trials", { sponsor: "Gemvax", max_results: 10 }, (b) => b.시험.length > 0, "스폰서 검색");
 await call("ct_search_trials", { condition: "zzzxqnonexistentcondition" }, (b) => b.요약.전체건수 === 0 && b.시험.length === 0, "0건 정상 처리");
 await call("ct_search_trials", {}, isErr, "조건 없음 → 오류");
